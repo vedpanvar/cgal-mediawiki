@@ -1,4 +1,4 @@
-ARG MW_VERSION=1.45.6
+ARG MW_VERSION=1.46
 
 FROM docker.io/library/mediawiki:${MW_VERSION}
 ARG MW_VERSION

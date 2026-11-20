@@ -173,7 +173,6 @@ wfLoadSkin( 'Vector' );
 # The following extensions were automatically enabled:
 wfLoadExtension( 'CiteThisPage' );
 wfLoadExtension( 'CodeEditor' );
-wfLoadExtension( 'Interwiki' );
 wfLoadExtension( 'Math' );
 wfLoadExtension( 'ParserFunctions' );
 wfLoadExtension( 'Renameuser' );
@@ -192,7 +191,6 @@ wfLoadExtension( 'SemanticMediaWiki' );
 #enableSemantics( '' );
 wfLoadExtension( 'PageForms' );
 wfLoadExtension( 'ConfirmAccount' );
-wfLoadExtension( 'Interwiki' );
 $wgLocalInterwiki   = $wgSitename;
 
 wfLoadExtension( 'Renameuser' );
@@ -287,7 +285,7 @@ $wgEnableScaryTranscluding = true;
 /**
  * Filename for debug logging. See http://www.mediawiki.org/wiki/How_to_debug
  * The debug log file should be not be publicly accessible if it is used, as it
- * may contain private data. 
+ * may contain private data.
  */
 # $wgDebugLogFile         = '/tmp/wiki-log';
 
