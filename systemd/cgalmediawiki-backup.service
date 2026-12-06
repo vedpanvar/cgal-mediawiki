@@ -1,0 +1,10 @@
+[Unit]
+Description=CGAL MediaWiki backup
+Wants=podman.socket
+After=podman.socket
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/cgalmediawiki-backup.env
+ExecStart=/usr/bin/bash -c "cd \"$$REPO_DIR\" && exec ./backup_wiki.sh"

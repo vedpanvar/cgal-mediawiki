@@ -139,23 +139,25 @@ The `install_cgalmediawiki_extension.sh` script handles automatic installation.
 
 ## Backup System
 
-### Automatic backup script
+### Manual backup
 
-The `backup_wiki.sh` script performs a full backup:
+Run the backup script from the repository root:
 
 ```bash
 ./backup_wiki.sh
 ```
 
-#### Backup process
+The script performs the following operations:
 
-1. **Automatic detection** of running containers
-2. **Freeze wikis** (read-only mode) during backup
-3. **Database backup** (MariaDB dumps)
-4. **File backup** (images and uploads)
-5. **Automatic unfreeze** at the end
+1. Detects the running database and MediaWiki containers.
+2. Freezes the wikis during backup.
+3. Exports the MariaDB databases.
+4. Archives uploaded images.
+5. Unfreezes the wikis when the script exits.
 
-#### Backup structure
+Backups are stored in the `backup/` directory in the repository root.
+
+Expected backup files:
 
 ```text
 backup/
@@ -164,6 +166,81 @@ backup/
 ├── backup_wiki_files_YYYY-MM-DD.tar.gz
 └── backup_wiki_editors_files_YYYY-MM-DD.tar.gz
 ```
+
+The editors database and image archive are created only when the editors wiki container is running.
+
+### Automatic backups with systemd
+
+The repository provides a systemd service and timer for automatic backups.
+These units are intended for the production server using system Podman.
+
+The example timer uses a weekly schedule (`OnCalendar=weekly`), with a
+randomized delay of up to one hour. Confirm the desired backup frequency
+with the system administrator before enabling it.
+
+Run the following commands on the production server.
+
+1. Create the environment file:
+
+```bash
+sudo install -o root -g root -m 600 \
+  systemd/cgalmediawiki-backup.env.example \
+  /etc/cgalmediawiki-backup.env
+
+sudoedit /etc/cgalmediawiki-backup.env
+```
+
+Set `REPO_DIR` to the actual absolute path where the repository is installed.
+
+2. Install the systemd units:
+
+```bash
+sudo install -o root -g root -m 644 \
+  systemd/cgalmediawiki-backup.service \
+  /etc/systemd/system/
+
+sudo install -o root -g root -m 644 \
+  systemd/cgalmediawiki-backup.timer \
+  /etc/systemd/system/
+```
+
+3. Reload systemd and enable the timer:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now cgalmediawiki-backup.timer
+```
+
+4. Check the timer:
+
+```bash
+systemctl list-timers cgalmediawiki-backup.timer
+```
+
+5. Inspect backup logs:
+
+```bash
+sudo journalctl -u cgalmediawiki-backup.service
+```
+
+To disable automatic backups:
+
+```bash
+sudo systemctl disable --now cgalmediawiki-backup.timer
+```
+
+### Backup storage and recovery
+
+The backup script stores files in the repository's `backup/` directory.
+
+The systemd timer does not configure remote storage or backup retention.
+Administrators should arrange appropriate off-host storage, access
+controls, and retention according to operational requirements.
+
+There is currently no automated restore script. Restoring a wiki requires
+recovering the corresponding database dump and uploaded-image archive.
+Treat restoration as a maintenance operation and verify the procedure
+before relying on these backups for disaster recovery.
 
 ### Manual freeze/unfreeze
 

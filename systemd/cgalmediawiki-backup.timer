@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule CGAL MediaWiki backups
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=1h
+Unit=cgalmediawiki-backup.service
+
+[Install]
+WantedBy=timers.target
